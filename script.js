@@ -8,4 +8,4 @@ d3.select('body')
   .enter()
   .append('h2')
   .text(d => d + ' USD')
-  .style('font-family', 'verdana');
+  .style('color', d => d < 20 ? 'red' : 'green');
