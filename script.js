@@ -7,4 +7,4 @@ d3.select('body')
   .data(dataset)
   .enter()
   .append('h2')
-  .text('New Title')
+  .text(d => d + ' USD');
