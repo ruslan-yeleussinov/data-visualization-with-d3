@@ -7,4 +7,5 @@ d3.select('body')
   .data(dataset)
   .enter()
   .append('h2')
-  .text(d => d + ' USD');
+  .text(d => d + ' USD')
+  .style('font-family', 'verdana');
