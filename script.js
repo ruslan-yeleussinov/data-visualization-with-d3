@@ -16,7 +16,9 @@ svg
   .data(dataset)
   .enter()
   .append('rect')
-  .attr('width', 25)
-  .attr('height', 100)
-  .attr('x', 0)
+  .attr('x', (d, i) => {
+    return 30 * i;
+  })
   .attr('y', 0)
+  .attr('width', 25)
+  .attr('height', 100);
