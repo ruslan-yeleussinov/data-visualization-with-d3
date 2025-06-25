@@ -2,11 +2,12 @@ import * as d3 from 'd3';
 
 const dataset = [12, 31, 22, 17, 25, 18, 29, 14, 9];
 
-d3.select('body')
-  .selectAll('div')
+const w = 500;
+const h = 100;
+
+const svg = d3
+  .select('body')
   .data(dataset)
-  .enter()
-  .append('div')
-  .attr('class', 'bar')
-  .style('height', d => d * 10 + 'px')
-  .style('margin', '2px');
+  .append('svg')
+  .attr('width', w)
+  .attr('height', h);
