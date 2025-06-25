@@ -17,9 +17,16 @@ svg
   .enter()
   .append('rect')
   .attr('x', (d, i) => i * 30)
-  .attr('y', (d, i) => {
-    return h - 3 * d;
-  })
+  .attr('y', (d, i) => h - 3 * d)
   .attr('width', 25)
   .attr('height', (d, i) => 3 * d)
   .attr('fill', 'navy');
+
+svg
+  .selectAll('text')
+  .data(dataset)
+  .enter()
+  .append('text')
+  .attr('x', (d, i) => i * 30)
+  .attr('y', (d, i) => (h - 3) - 3 * d)
+  .text(d => d);
