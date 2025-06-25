@@ -17,8 +17,8 @@ svg
   .enter()
   .append('rect')
   .attr('x', (d, i) => i * 30)
-  .attr('y', 0)
+  .attr('y', (d, i) => {
+    return h - 3 * d;
+  })
   .attr('width', 25)
-  .attr('height', (d, i) => {
-    return d * 3;
-  });
+  .attr('height', (d, i) => 3 * d);
