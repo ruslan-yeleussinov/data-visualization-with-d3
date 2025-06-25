@@ -21,4 +21,5 @@ svg
     return h - 3 * d;
   })
   .attr('width', 25)
-  .attr('height', (d, i) => 3 * d);
+  .attr('height', (d, i) => 3 * d)
+  .attr('fill', 'navy');
