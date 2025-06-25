@@ -9,7 +9,12 @@ const svg = d3
   .select('body')
   .append('svg')
   .attr('width', w)
-  .attr('height', h)
+  .attr('height', h);
+
+svg
+  .selectAll('rect')
+  .data(dataset)
+  .enter()
   .append('rect')
   .attr('width', 25)
   .attr('height', 100)
