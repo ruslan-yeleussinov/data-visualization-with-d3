@@ -8,4 +8,5 @@ d3.select('body')
   .enter()
   .append('div')
   .attr('class', 'bar')
-  .style('height', d => d + 'px');
+  .style('height', d => d * 10 + 'px')
+  .style('margin', '2px');
