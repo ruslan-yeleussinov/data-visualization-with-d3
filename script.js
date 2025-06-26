@@ -29,4 +29,6 @@ svg
   .append('text')
   .attr('x', (d, i) => i * 30)
   .attr('y', (d, i) => (h - 3) - 3 * d)
-  .text(d => d);
+  .text(d => d)
+  .attr('fill', 'red')
+  .style('font-size', '25px');
