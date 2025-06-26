@@ -20,15 +20,14 @@ svg
   .attr('y', (d, i) => h - 3 * d)
   .attr('width', 25)
   .attr('height', (d, i) => 3 * d)
-  .attr('fill', 'navy');
+  .attr('fill', 'navy')
+  .attr('class', 'bar');
 
 svg
   .selectAll('text')
   .data(dataset)
   .enter()
   .append('text')
-  .attr('x', (d, i) => i * 30)
-  .attr('y', (d, i) => (h - 3) - 3 * d)
   .text(d => d)
-  .attr('fill', 'red')
-  .style('font-size', '25px');
+  .attr('x', (d, i) => i * 30)
+  .attr('y', (d, i) => h - 3 * d - 3);
