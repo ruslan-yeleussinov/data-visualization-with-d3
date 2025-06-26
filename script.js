@@ -1,9 +1,20 @@
 import * as d3 from 'd3';
 
-const dataset = [12, 31, 22, 17, 25, 18, 29, 14, 9];
+const dataset = [
+  [34, 78],
+  [109, 280],
+  [310, 120],
+  [79, 411],
+  [420, 220],
+  [233, 145],
+  [333, 96],
+  [222, 333],
+  [78, 320],
+  [21, 123]
+];
 
 const w = 500;
-const h = 100;
+const h = 500;
 
 const svg = d3
   .select('body')
@@ -12,24 +23,7 @@ const svg = d3
   .attr('height', h);
 
 svg
-  .selectAll('rect')
+  .selectAll('circle')
   .data(dataset)
   .enter()
-  .append('rect')
-  .attr('x', (d, i) => i * 30)
-  .attr('y', (d, i) => h - 3 * d)
-  .attr('width', 25)
-  .attr('height', (d, i) => d * 3)
-  .attr('fill', 'navy')
-  .attr('class', 'bar')
-  .append('title')
-  .text(d => d);
-
-svg
-  .selectAll('text')
-  .data(dataset)
-  .enter()
-  .append('text')
-  .text(d => d)
-  .attr('x', (d, i) => i * 30)
-  .attr('y', (d, i) => h - (d * 3 + 3));
+  .append('circle');
