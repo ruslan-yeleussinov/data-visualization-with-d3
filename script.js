@@ -19,9 +19,11 @@ svg
   .attr('x', (d, i) => i * 30)
   .attr('y', (d, i) => h - 3 * d)
   .attr('width', 25)
-  .attr('height', (d, i) => 3 * d)
+  .attr('height', (d, i) => d * 3)
   .attr('fill', 'navy')
-  .attr('class', 'bar');
+  .attr('class', 'bar')
+  .append('title')
+  .text(d => d);
 
 svg
   .selectAll('text')
@@ -30,4 +32,4 @@ svg
   .append('text')
   .text(d => d)
   .attr('x', (d, i) => i * 30)
-  .attr('y', (d, i) => h - 3 * d - 3);
+  .attr('y', (d, i) => h - (d * 3 + 3));
