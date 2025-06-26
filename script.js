@@ -26,4 +26,7 @@ svg
   .selectAll('circle')
   .data(dataset)
   .enter()
-  .append('circle');
+  .append('circle')
+  .attr('cx', (d, i) => d[0])
+  .attr('cy', (d, i) => h - d[1])
+  .attr('r', 5);
