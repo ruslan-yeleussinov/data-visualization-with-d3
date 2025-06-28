@@ -1,6 +1,8 @@
 import * as d3 from 'd3';
 
-const scale = d3.scaleLinear(); // Create the scale here
-const output = scale(50); // Call scale with an argument here
+const scale = d3.scaleLinear();
+scale.domain([250, 500]);
+scale.range([10, 150]);
 
+const output = scale(50);
 d3.select('body').append('h2').text(output);
