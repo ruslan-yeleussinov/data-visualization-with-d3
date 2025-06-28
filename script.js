@@ -1,8 +1,11 @@
 import * as d3 from 'd3';
 
-const scale = d3.scaleLinear();
-scale.domain([250, 500]);
-scale.range([10, 150]);
+const positionData = [
+  [1, 7, -4],
+  [6, 3, 8],
+  [2, 9, 3]
+];
 
-const output = scale(50);
+const output = d3.max(positionData, d => d[2]);
+
 d3.select('body').append('h2').text(output);
