@@ -40,13 +40,26 @@ svg
   .append('circle')
   .attr('cx', d => xScale(d[0]))
   .attr('cy', d => yScale(d[1]))
-  .attr('r', 5);
+  .attr('r', d => 5);
 
 svg
   .selectAll('text')
   .data(dataset)
   .enter()
   .append('text')
-  .text(d => d[0] + ', ' + d[1])
-  .attr('x', d => (xScale(d[0] + 10)))
+  .text(d => d[0] + ',' + d[1])
+  .attr('x', d => xScale(d[0] + 10))
   .attr('y', d => yScale(d[1]));
+
+const xAxis = d3.axisBottom(xScale);
+const yAxis = d3.axisLeft(yScale);
+
+svg
+  .append('g')
+  .attr('transform', 'translate(0,' + (h - padding) + ')')
+  .call(xAxis);
+
+svg
+  .append('g')
+  .attr('transform', 'translate(60, 0)')
+  .call(yAxis);
