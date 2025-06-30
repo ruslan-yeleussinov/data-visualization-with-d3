@@ -5,9 +5,16 @@ document.addEventListener('DOMContentLoaded', function () {
     req.send();
     req.onload = function () {
       const json = JSON.parse(req.responseText);
-      document.getElementsByClassName('message')[0].innerHTML =
-        JSON.stringify(json);
-      console.log(json[2].codeNames[1]);
+      let html = '';
+      json.forEach(function (val) {
+        const keys = Object.keys(val);
+        html += "<div class = 'cat'>";
+        keys.forEach(function (key) {
+          html += '<strong>' + key + '</strong>: ' + val[key] + '<br>';
+        });
+        html += '</div><br>';
+      });
+      document.getElementsByClassName('message')[0].innerHTML = html;
     };
   };
 });
