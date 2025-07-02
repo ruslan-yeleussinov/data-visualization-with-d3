@@ -11,8 +11,6 @@
 body {
   font-family: 'Arial', sans-serif;
   color: #333;
-  background-color: #6f94a0;
-  /* background-color: #0398ca; */
   display: flex;
   justify-content: center;
   align-items: center;
@@ -20,21 +18,10 @@ body {
   height: 100vh;
 }
 
-#container {
-  width: 940px;
-  height: 600px;
-  background-color: white;
-  display: flex;
-  flex-direction: column;
-  align-items: center;  
-  justify-content: flex-start;
-  box-shadow: #333 0px 0px 20px;
-  border-radius: 5px;
-  border: 1px solid #252525;
-}
-
 #title {
   font-size: 2em;
-  text-align: center;
-  margin: 20px;
+}
+
+#subtitle {
+  font-size: 1.3em;
 }
