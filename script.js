@@ -1,15 +1,30 @@
 import * as d3 from "d3";
 
-const url = 'https://raw.githubusercontent.com/freeCodeCamp/ProjectReferenceData/master/cyclist-data.json';
+const url = 'https://raw.githubusercontent.com/freeCodeCamp/ProjectReferenceData/master/global-temperature.json';
 
 document.addEventListener('DOMContentLoaded', function () {
+  const w = 1400;
+  const h = 540;
+  const paddingTop = 0;
+  const paddingBottom = 160;
+  const paddingRight = 50;
+  const paddingLeft = 120; 
+
   fetch(url)
   .then(response => response.json())
   .then(data => { 
 
-    const w = 920;
-    const h = 630;
-    const padding = 60; 
+    // Create tooltip
+    d3.select("body")
+      .append("div")
+      .attr("id", "tooltip")
+      .style("opacity", 0)
+      .style("position", "absolute")
+      .style("background", "rgba(0,0,0,0.8)")
+      .style("color", "#fff")
+      .style("padding", "8px")
+      .style("border-radius", "4px")
+      .style("pointer-events", "none");
 
     const svg = d3
       .select('body')
@@ -17,130 +32,124 @@ document.addEventListener('DOMContentLoaded', function () {
       .attr('width', w)
       .attr('height', h);
 
-    svg.append('text')
-      .attr('id', 'title')
-      .attr('x', w / 2)
-      .attr('y', 40)
-      .attr('text-anchor', 'middle')
-      .text('Doping in Professional Bicycle Racing');
+    const dataset = data.monthlyVariance;
+    const baseTemp = data.baseTemperature;
 
-    svg.append('text')
-      .attr('id', 'subtitle')
-      .attr('x', w / 2)
-      .attr('y', 70)
-      .attr('text-anchor', 'middle')
-      .text("35 Fastest times up Alpe d'Huez");
+    // Get all years and months
+    const years = dataset.map(d => d.year);
+    const months = dataset.map(d => d.month);
 
-    const minYear = d3.min(data, d => d.Year);
-    const maxYear = d3.max(data, d => d.Year);
+    // Set up x and y scales (band scales are good for discrete values)
+    const xScale = d3.scaleBand()
+      .domain(years)
+      .range([paddingLeft, w - paddingRight]);
 
-    const xScale = d3
-      .scaleTime()
-      .domain([new Date(minYear - 1, 0), new Date(maxYear + 1, 0)]) // add space before and after
-      .range([padding, w - padding]);
+    const yScale = d3.scaleBand()
+      .domain([1,2,3,4,5,6,7,8,9,10,11,12])
+      .range([paddingTop, h - paddingBottom]);
 
-    const minTime = d3.min(data, d => d.Seconds);
-    const maxTime = d3.max(data, d => d.Seconds);
+    const minTemp = d3.min(dataset, d => baseTemp + d.variance);
+    const maxTemp = d3.max(dataset, d => baseTemp + d.variance);
 
-    const yScale = d3
-      .scaleLinear()
-      .domain([minTime - 10, maxTime + 10])
-      .range([padding, h - padding]);
+    const colorDomain = d3.range(minTemp, maxTemp, (maxTemp - minTemp) / 10);
+    const colorRange = d3.schemeRdYlBu[11].reverse(); // 11 colors, reversed for blue=cold
 
-    const xAxis = d3.axisBottom(xScale);
+    const colorScale = d3.scaleThreshold()
+      .domain(colorDomain)
+      .range(colorRange);
 
-    const yAxis = d3.axisLeft(yScale)
-      .tickFormat(d => {
-        const minutes = Math.floor(d / 60);
-        const seconds = d % 60;
-        return `${minutes}:${seconds.toString().padStart(2, '0')}`;
-      });
+    const xAxis = d3
+      .axisBottom(xScale)
+      .tickValues(
+        xScale.domain().filter(year => year % 10 === 0)
+      )
+      .tickFormat(year => year);
 
-    svg.append('g')
-      .attr('transform', 'translate(0,' + (h - padding) + ')')
-      .attr('id', 'x-axis')
+    const yAxis = d3
+      .axisLeft(yScale)
+      .tickValues(yScale.domain())
+      .tickFormat(month => {
+        const date = new Date(0);
+        date.setUTCMonth(month - 1); // month is 1-indexed in the dataset
+        return d3.utcFormat('%B')(date);
+      })
+      .tickSize(10, 1);
+
+    // Append x-axis (years) to the SVG
+    svg.append("g")
+      .attr("id", "x-axis")
+      .attr("transform", `translate(0, ${h - paddingBottom})`)
       .call(xAxis);
 
-    svg.append('g')
-      .attr('transform', 'translate(60, 0)')
-      .attr('id', 'y-axis')
+    // Append y-axis (months) to the SVG
+    svg.append("g")
+      .attr("id", "y-axis")
+      .attr("transform", `translate(${paddingLeft}, 0)`)
       .call(yAxis);
 
-    const tooltip = d3.select('body')
-      .append('div')
-      .attr('id', 'tooltip')
-      .style('opacity', 0)
-      .style('position', 'absolute')
-      .style('background', '#fff')
-      .style('border', '1px solid #333')
-      .style('padding', '8px')
-      .style('pointer-events', 'none')
-      .style('transition', 'opacity 0.3s');
-
-    svg.selectAll('circle')
-      .data(data)
+    svg.selectAll('rect')
+      .data(dataset)
       .enter()
-      .append('circle')
-      .attr('class', 'dot')
-      .attr('data-xvalue', d => d.Year)
-      .attr('data-yvalue', d => {
-        // Convert seconds to a Date object at 0 minutes, 0 seconds, then add d.Seconds
-        return new Date(1970, 0, 1, 0, Math.floor(d.Seconds / 60), d.Seconds % 60);
+      .append('rect')
+      .attr('x', d => xScale(d.year))
+      .attr('y', d => yScale(d.month))
+      .attr('width', xScale.bandwidth())
+      .attr('height', yScale.bandwidth())
+      .attr('fill', d => colorScale(baseTemp + d.variance))
+      .attr('data-month', d => d.month - 1)
+      .attr('data-year', d => d.year)
+      .attr('data-temp', d => baseTemp + d.variance)
+      .attr('class', 'cell')
+      .on("mouseover", function(event, d) {
+        const temp = (baseTemp + d.variance).toFixed(3);
+        const month = d3.utcFormat("%B")(new Date(0, d.month - 1));
+        d3.select("#tooltip")
+          .style("opacity", 0.9)
+          .html(
+            `Year: ${d.year}<br>Month: ${month}<br>Temp: ${temp}°C<br>Variance: ${d.variance.toFixed(3)}`
+          )
+          .attr("data-year", d.year)
+          .style("left", (event.pageX + 10) + "px")
+          .style("top", (event.pageY - 28) + "px");
       })
-      .on('mouseover', function(event, d) {
-        d3.select(this)
-          .transition()
-          .duration(200)
-          .attr('r', 8);
+      .on("mouseout", function() {
+        d3.select("#tooltip").style("opacity", 0);
+      });
 
-        tooltip
-          .style('opacity', 0.9)
-          .html(`${d.Name}: ${d.Nationality} (${d.Year})<br>Time: ${d.Time}<br>${d.Doping}`)
-          .attr('data-year', d.Year)
-          .style('left', (event.pageX + 10) + 'px')
-          .style('top', (event.pageY - 28) + 'px');
-      })
-      .on('mousemove', function(event) {
-        tooltip
-          .style('left', (event.pageX + 10) + 'px')
-          .style('top', (event.pageY - 28) + 'px');
-      })
-      .on('mouseout', function() {
-        d3.select(this)
-          .transition()
-          .duration(200)
-          .attr('r', 5);
-        tooltip.style('opacity', 0);
-      })
-      .attr('cx', d => xScale(new Date(d.Year, 0)))
-      .attr('cy', d => yScale(d.Seconds))
-      .attr('r', d => 5)
-      .attr('fill', d => d.Doping ? 'blue' : 'orange');
+    // Create legend
+    const legendWidth = 400;
+    const legendHeight = 30;
+    const legendRectWidth = legendWidth / colorRange.length;
+    const legendX = paddingLeft + 40;
+    const legendY = h - paddingBottom + 40;
 
-    const legend = svg.append('g')
-      .attr('id', 'legend')
-      .attr('transform', `translate(${w - 250},${padding})`);
+    const legend = svg.append("g")
+      .attr("id", "legend")
+      .attr("transform", `translate(${legendX}, ${legendY})`);
 
-    legend.append('circle')
-      .attr('cx', 0)
-      .attr('cy', 30)
-      .attr('r', 8)
-      .attr('fill', 'orange');
+    // Draw color rectangles
+    legend.selectAll("rect")
+      .data(colorRange)
+      .enter()
+      .append("rect")
+      .attr("x", (d, i) => i * legendRectWidth)
+      .attr("y", 0)
+      .attr("width", legendRectWidth)
+      .attr("height", legendHeight)
+      .attr("fill", d => d)
+      .attr("stroke", "#ccc");
 
-    legend.append('text')
-      .attr('x', 20)
-      .attr('y', 35)
-      .text('No doping allegations');
+    // Define legend scale and axis
+    const legendScale = d3.scaleLinear()
+      .domain([d3.min(colorDomain), d3.max(colorDomain)])
+      .range([0, legendWidth]);
 
-    legend.append('circle')
-      .attr('cx', 0)
-      .attr('cy', 60)
-      .attr('r', 8)
-      .attr('fill', 'blue');
+    const legendAxis = d3.axisBottom(legendScale)
+      .tickValues(colorDomain.concat(d3.max(colorDomain)))
+      .tickFormat(d3.format(".1f"));
 
-    legend.append('text')
-      .attr('x', 20)
-      .attr('y', 65)
-      .text('Riders with doping allegations');
-  });
+    legend.append("g")
+      .attr("transform", `translate(0, ${legendHeight})`)
+      .call(legendAxis);
+    });
 });

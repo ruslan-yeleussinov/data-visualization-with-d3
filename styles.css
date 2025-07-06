@@ -10,6 +10,7 @@
 
 body {
   font-family: 'Arial', sans-serif;
+  background-color: rgb(243, 243, 193);
   color: #333;
   display: flex;
   justify-content: center;
@@ -20,8 +21,12 @@ body {
 
 #title {
   font-size: 2em;
+  margin-top: 20px;
+  text-align: center;
 }
 
-#subtitle {
+#description {
   font-size: 1.3em;
+  margin-bottom: 10px;
+  text-align: center;
 }
