@@ -1,18 +1,72 @@
 import * as d3 from "d3";
 
-const url = 'https://raw.githubusercontent.com/freeCodeCamp/ProjectReferenceData/master/global-temperature.json';
+const usEducationData = "https://cdn.freecodecamp.org/testable-projects-fcc/data/choropleth_map/for_user_education.json";
+const usCountryData = "https://cdn.freecodecamp.org/testable-projects-fcc/data/choropleth_map/counties.json";
 
 document.addEventListener('DOMContentLoaded', function () {
-  const w = 1400;
-  const h = 540;
-  const paddingTop = 0;
-  const paddingBottom = 160;
-  const paddingRight = 50;
-  const paddingLeft = 120; 
+  const w = 960;
+  const h = 600;
+  const padding = 0;
 
-  fetch(url)
-  .then(response => response.json())
-  .then(data => { 
+  Promise.all([
+    fetch(usCountryData).then(res => res.json()),
+    fetch(usEducationData).then(res => res.json())
+  ]).then(([topoData, educationData]) => {
+    const counties = topojson.feature(topoData, topoData.objects.counties).features;
+
+    const svg = d3.select("body")
+      .append("svg")
+      .attr("width", w)
+      .attr("height", h);
+
+    const path = d3.geoPath();
+
+    const educationValues = educationData.map(d => d.bachelorsOrHigher);
+    const minEdu = d3.min(educationValues);
+    const maxEdu = d3.max(educationValues);
+
+    const colorScale = d3.scaleQuantize()
+      .domain([minEdu, maxEdu])
+      .range(d3.schemeYlOrRd[9]);
+
+    // Draw counties
+    svg.selectAll("path")
+      .data(counties)
+      .enter()
+      .append("path")
+      .attr("d", path)
+      .attr("class", "county")
+      .attr("data-fips", d => d.id)
+      .attr("data-education", d => {
+        const edu = educationData.find(e => e.fips === d.id);
+        return edu ? edu.bachelorsOrHigher : 0;
+      })
+      .attr("fill", d => {
+        const edu = educationData.find(e => e.fips === d.id);
+        return edu ? colorScale(edu.bachelorsOrHigher) : "#ccc";
+      })
+      .on("mouseover", function(event, d) {
+        const edu = educationData.find(e => e.fips === d.id);
+        if (edu) {
+          d3.select(this)
+            .attr("fill", "orangered");
+
+          const tooltip = d3.select("#tooltip");
+          tooltip.transition().duration(200).style("opacity", 0.9);
+          tooltip.html(`${edu.area_name}, ${edu.state}: ${edu.bachelorsOrHigher}%`)
+            .attr("data-education", edu.bachelorsOrHigher)
+            .style("left", (event.pageX + 5) + "px")
+            .style("top", (event.pageY - 28) + "px");
+        }
+      })
+      .on("mouseout", function(event, d) {
+        const edu = educationData.find(e => e.fips === d.id);
+        d3.select(this)
+          .attr("fill", edu ? colorScale(edu.bachelorsOrHigher) : "#ccc")
+          .attr("stroke", "none");
+
+        d3.select("#tooltip").transition().duration(500).style("opacity", 0);
+      });
 
     // Create tooltip
     d3.select("body")
@@ -26,130 +80,51 @@ document.addEventListener('DOMContentLoaded', function () {
       .style("border-radius", "4px")
       .style("pointer-events", "none");
 
-    const svg = d3
-      .select('body')
-      .append('svg')
-      .attr('width', w)
-      .attr('height', h);
+    // Create legend inside main SVG
+    const legendWidth = 300;
+    const legendHeight = 10;
 
-    const dataset = data.monthlyVariance;
-    const baseTemp = data.baseTemperature;
-
-    // Get all years and months
-    const years = dataset.map(d => d.year);
-    const months = dataset.map(d => d.month);
-
-    // Set up x and y scales (band scales are good for discrete values)
-    const xScale = d3.scaleBand()
-      .domain(years)
-      .range([paddingLeft, w - paddingRight]);
-
-    const yScale = d3.scaleBand()
-      .domain([1,2,3,4,5,6,7,8,9,10,11,12])
-      .range([paddingTop, h - paddingBottom]);
-
-    const minTemp = d3.min(dataset, d => baseTemp + d.variance);
-    const maxTemp = d3.max(dataset, d => baseTemp + d.variance);
-
-    const colorDomain = d3.range(minTemp, maxTemp, (maxTemp - minTemp) / 10);
-    const colorRange = d3.schemeRdYlBu[11].reverse(); // 11 colors, reversed for blue=cold
-
-    const colorScale = d3.scaleThreshold()
-      .domain(colorDomain)
-      .range(colorRange);
-
-    const xAxis = d3
-      .axisBottom(xScale)
-      .tickValues(
-        xScale.domain().filter(year => year % 10 === 0)
-      )
-      .tickFormat(year => year);
-
-    const yAxis = d3
-      .axisLeft(yScale)
-      .tickValues(yScale.domain())
-      .tickFormat(month => {
-        const date = new Date(0);
-        date.setUTCMonth(month - 1); // month is 1-indexed in the dataset
-        return d3.utcFormat('%B')(date);
-      })
-      .tickSize(10, 1);
-
-    // Append x-axis (years) to the SVG
-    svg.append("g")
-      .attr("id", "x-axis")
-      .attr("transform", `translate(0, ${h - paddingBottom})`)
-      .call(xAxis);
-
-    // Append y-axis (months) to the SVG
-    svg.append("g")
-      .attr("id", "y-axis")
-      .attr("transform", `translate(${paddingLeft}, 0)`)
-      .call(yAxis);
-
-    svg.selectAll('rect')
-      .data(dataset)
-      .enter()
-      .append('rect')
-      .attr('x', d => xScale(d.year))
-      .attr('y', d => yScale(d.month))
-      .attr('width', xScale.bandwidth())
-      .attr('height', yScale.bandwidth())
-      .attr('fill', d => colorScale(baseTemp + d.variance))
-      .attr('data-month', d => d.month - 1)
-      .attr('data-year', d => d.year)
-      .attr('data-temp', d => baseTemp + d.variance)
-      .attr('class', 'cell')
-      .on("mouseover", function(event, d) {
-        const temp = (baseTemp + d.variance).toFixed(3);
-        const month = d3.utcFormat("%B")(new Date(0, d.month - 1));
-        d3.select("#tooltip")
-          .style("opacity", 0.9)
-          .html(
-            `Year: ${d.year}<br>Month: ${month}<br>Temp: ${temp}°C<br>Variance: ${d.variance.toFixed(3)}`
-          )
-          .attr("data-year", d.year)
-          .style("left", (event.pageX + 10) + "px")
-          .style("top", (event.pageY - 28) + "px");
-      })
-      .on("mouseout", function() {
-        d3.select("#tooltip").style("opacity", 0);
-      });
-
-    // Create legend
-    const legendWidth = 400;
-    const legendHeight = 30;
-    const legendRectWidth = legendWidth / colorRange.length;
-    const legendX = paddingLeft + 40;
-    const legendY = h - paddingBottom + 40;
-
-    const legend = svg.append("g")
-      .attr("id", "legend")
-      .attr("transform", `translate(${legendX}, ${legendY})`);
-
-    // Draw color rectangles
-    legend.selectAll("rect")
-      .data(colorRange)
-      .enter()
-      .append("rect")
-      .attr("x", (d, i) => i * legendRectWidth)
-      .attr("y", 0)
-      .attr("width", legendRectWidth)
-      .attr("height", legendHeight)
-      .attr("fill", d => d)
-      .attr("stroke", "#ccc");
-
-    // Define legend scale and axis
-    const legendScale = d3.scaleLinear()
-      .domain([d3.min(colorDomain), d3.max(colorDomain)])
+    const legendX = d3.scaleLinear()
+      .domain([minEdu, maxEdu])
       .range([0, legendWidth]);
 
-    const legendAxis = d3.axisBottom(legendScale)
-      .tickValues(colorDomain.concat(d3.max(colorDomain)))
-      .tickFormat(d3.format(".1f"));
+    const legendAxis = d3.axisBottom(legendX)
+      .tickFormat(d => `${Math.round(d)}%`)
+      .ticks(8);
 
-    legend.append("g")
+    // Container for the legend
+    const legendGroup = svg.append("g")
+      .attr("id", "legend")
+      .attr("transform", `translate(${w - legendWidth - 100}, ${h - 570})`);
+
+    // Color scale for the legend
+    const legendThresholds = colorScale.range().map(color => {
+      const d = colorScale.invertExtent(color);
+      return {
+        color: color,
+        x0: d[0],
+        x1: d[1]
+      };
+    });
+
+    legendGroup.selectAll("rect")
+      .data(legendThresholds)
+      .enter()
+      .append("rect")
+      .attr("x", d => legendX(d.x0))
+      .attr("y", 0)
+      .attr("width", d => legendX(d.x1) - legendX(d.x0))
+      .attr("height", legendHeight)
+      .style("fill", d => d.color);
+
+    // Axis for the legend
+    legendGroup.append("g")
       .attr("transform", `translate(0, ${legendHeight})`)
       .call(legendAxis);
-    });
+
+
+  }).catch(error => {
+    console.error("Error loading data:", error);
+    d3.select("body").append("p").text("Error loading data. Please try again later.");
+  });
 });

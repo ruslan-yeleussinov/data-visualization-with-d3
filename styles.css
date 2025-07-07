@@ -10,23 +10,23 @@
 
 body {
   font-family: 'Arial', sans-serif;
-  background-color: rgb(243, 243, 193);
+  background-color: rgb(252, 249, 235);
   color: #333;
   display: flex;
   justify-content: center;
   align-items: center;
   flex-direction: column;
-  height: 100vh;
+  height: auto;
 }
 
 #title {
-  font-size: 2em;
-  margin-top: 20px;
+  font-size: 3em;
+  margin: 20px;
   text-align: center;
 }
 
 #description {
-  font-size: 1.3em;
+  font-size: 1em;
   margin-bottom: 10px;
   text-align: center;
 }
