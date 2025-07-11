@@ -1,18 +1,18 @@
-import * as d3 from "d3";
-
 document.addEventListener('DOMContentLoaded', function () {
-  // Fetch the GDP data
-  fetch('https://raw.githubusercontent.com/freeCodeCamp/ProjectReferenceData/master/GDP-data.json')
-  .then(response => response.json())
+  // Fetch the students' progress data
+  d3.json('json/students-progress.json')
   .then(data => { 
 
+    const names = data.map(item => item.name);
+    const progresses = data.map(item => item.progress);
+
     // Parse the data
-    const dataset = data.data.map(item => [new Date(item[0]), item[1]]);
+    // const dataset = data.map(item => [item.name, item.progress]);
 
     // Set dimensions and padding
     const w = 1280;
-    const h = 540;
-    const padding = 60; 
+    const h = 600;
+    const padding = 60;
 
     // Create SVG container
     const svg = d3
@@ -26,21 +26,21 @@ document.addEventListener('DOMContentLoaded', function () {
     svg
       .append('text')
       .attr('x', w / 2)
-      .attr('y', padding / 2 + 20)
+      .attr('y', padding / 2)
       .attr('text-anchor', 'middle') 
       .attr('id', 'title')
       .style('font-size', '2.5em')
-      .text('United States GPD');
+      .text("Students' progress in percentage");
 
     // Create scales
     const xScale = d3
-      .scaleTime()
-      .domain(d3.extent(dataset, d => d[0]))
+      .scaleBand()
+      .domain(names)
       .range([padding, w - padding]);
 
     const yScale = d3
       .scaleLinear()
-      .domain([0, d3.max(dataset, d => d[1])])
+      .domain([0, 100])
       .range([h - padding, padding]);
 
     // Create axes
@@ -62,27 +62,27 @@ document.addEventListener('DOMContentLoaded', function () {
     // Create rectangles for the bars
     svg
       .selectAll('rect')
-      .data(dataset)
+      .data(data)
       .enter()
       .append('rect')
       .attr('class', 'bar')
-      .attr('x', d => xScale(d[0]))
-      .attr('y', d => yScale(d[1]))
-      .attr('width', (w - 2 * padding) / dataset.length)
-      .attr('height', d => h - padding - yScale(d[1]))
+      .attr('x', d => xScale(d.name) + 10)
+      .attr('y', d => yScale(d.progress))
+      .attr('width', (w - 2 * padding) / data.length - 20)
+      .attr('height', d => h - padding - yScale(d.progress))
       .attr('fill', '#0398ca')
-      .attr('data-date', (d, i) => data.data[i][0])
-      .attr('data-gdp', (d, i) => data.data[i][1])
+      .attr('data-name', (d, i) => data[i].name)
+      .attr('data-progress', (d, i) => data[i].progress)
       .on('mouseover', function(event, d) {
         tooltip
           .style('opacity', 0.9)
           .html(
-            `${data.data[dataset.indexOf(d)][0]}<br>$${d[1].toLocaleString()} Billion`
+            `${d.name}<br>${d.progress}%`
           )
-          .attr('data-date', data.data[dataset.indexOf(d)][0])
+          .attr('data-name', d.name)
           .style('left', (event.pageX + 10) + 'px')
           .style('top', (event.pageY - 30) + 'px');
-        
+          
         d3
           .select(this)
           .attr('fill', 'orange');

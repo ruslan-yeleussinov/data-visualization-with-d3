@@ -1,0 +1,13 @@
+[
+  {"name": "Student 1", "progress": 30},
+  {"name": "Student 2", "progress": 45},
+  {"name": "Student 3", "progress": 90},
+  {"name": "Student 4", "progress": 50},
+  {"name": "Student 5", "progress": 80},
+  {"name": "Student 6", "progress": 95},
+  {"name": "Student 7", "progress": 65},
+  {"name": "Student 8", "progress": 80},
+  {"name": "Student 9", "progress": 35},
+  {"name": "Student 10", "progress": 100},
+  {"name": "Student 11", "progress": 90}
+]
