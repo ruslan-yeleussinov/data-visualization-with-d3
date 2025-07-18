@@ -1,0 +1,79 @@
+[
+  {
+    "name": "student-1",
+    "open string": 200,
+    "simple scale": 160,
+    "chromatic scale": 120,
+    "sequence": 70
+  },
+  {
+    "name": "student-2",
+    "open string": 180,
+    "simple scale": 150,
+    "chromatic scale": 110,
+    "sequence": 60
+  },
+  {
+    "name": "student-3",
+    "open string": 190,
+    "simple scale": 170,
+    "chromatic scale": 130,
+    "sequence": 80
+  },
+  {
+    "name": "student-4",
+    "open string": 320,
+    "simple scale": 300,
+    "chromatic scale": 270,
+    "sequence": 240
+  },
+  {
+    "name": "student-5",
+    "open string": 220,
+    "simple scale": 200,
+    "chromatic scale": 150,
+    "sequence": 100
+  },
+  {
+    "name": "student-6",
+    "open string": 230,
+    "simple scale": 210,
+    "chromatic scale": 160,
+    "sequence": 110
+  },
+  {
+    "name": "student-7",
+    "open string": 390,
+    "simple scale": 270,
+    "chromatic scale": 240,
+    "sequence": 120
+  },
+  {
+    "name": "student-8",
+    "open string": 480,
+    "simple scale": 300,
+    "chromatic scale": 210,
+    "sequence": 200
+  },
+  {
+    "name": "student-9",
+    "open string": 440,
+    "simple scale": 410,
+    "chromatic scale": 290,
+    "sequence": 250
+  },
+  {
+    "name": "student-10",
+    "open string": 420,
+    "simple scale": 340,
+    "chromatic scale": 300,
+    "sequence": 280
+  },
+  {
+    "name": "student-11",
+    "open string": 500,
+    "simple scale": 400,
+    "chromatic scale": 320,
+    "sequence": 300
+  }
+]

@@ -28,3 +28,7 @@ body {
   height: auto;
   display: block;
 }
+
+.axis text {
+  font-size: 14px;
+}

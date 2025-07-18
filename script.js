@@ -1,14 +1,25 @@
-import * as d3 from "d3";
-
 document.addEventListener('DOMContentLoaded', function () {
-  fetch('https://raw.githubusercontent.com/freeCodeCamp/ProjectReferenceData/master/cyclist-data.json')
-  .then(response => response.json())
+  d3.json('json/metronome.json')
   .then(data => { 
+    console.log(data);
+    // Prepare the data
+
+    // Define exercise types
+    const exerciseTypes = [
+      "open string",
+      "simple scale",
+      "chromatic scale",
+      "sequence"
+    ];
 
     // Set up dimensions and padding for the SVG
     const w = 1280;
     const h = 630;
-    const padding = 60; 
+    const paddingLeft = 100;
+    const paddingRight = 20;
+    const paddingTop = 100;
+    const paddingBottom = 100;
+    const domainPadding = 20; 
 
     // Create the SVG element
     const svg = d3
@@ -28,7 +39,7 @@ document.addEventListener('DOMContentLoaded', function () {
       .attr('y', 40)
       .attr('text-anchor', 'middle')
       .style('font-size', '2em')
-      .text('Doping in Professional Bicycle Racing');
+      .text('Progress in working with the metronome');
 
     svg
       .append('text')
@@ -37,46 +48,43 @@ document.addEventListener('DOMContentLoaded', function () {
       .attr('y', 70)
       .attr('text-anchor', 'middle')
       .style('font-size', '1.3em')
-      .text("35 Fastest times up Alpe d'Huez");
+      .text("3 levels of tempo, 4 different exercises");
 
-    // Calculate min and max values for the scales
-    const minYear = d3.min(data, d => d.Year);
-    const maxYear = d3.max(data, d => d.Year);
-    const minTime = d3.min(data, d => d.Seconds);
-    const maxTime = d3.max(data, d => d.Seconds);
+    // Calculate min and max tempos across all exercise types
+    const allTempos = data.flatMap(d => exerciseTypes.map(type => d[type]));
+    const [minTempo, maxTempo] = d3.extent(allTempos);
 
     // Set up scales
     const xScale = d3
-      .scaleTime()
-      .domain([new Date(minYear - 1, 0), new Date(maxYear + 1, 0)])
-      .range([padding, w - padding]);
+      .scaleLinear()
+      .domain([minTempo - domainPadding, maxTempo + domainPadding])
+      .range([paddingLeft, w - paddingRight]);
 
     const yScale = d3
-      .scaleLinear()
-      .domain([minTime - 10, maxTime + 10])
-      .range([padding, h - padding]);
+      .scaleBand()
+      .domain(exerciseTypes)
+      .range([h - paddingBottom, paddingTop]);
 
-    // Create axes
-    const xAxis = d3.axisBottom(xScale);
+    const tickValues = d3.range(60, 500, 60);
+
+    const xAxis = d3.axisBottom(xScale)
+      .tickValues(tickValues);
 
     const yAxis = d3.axisLeft(yScale)
-      .tickFormat(d => {
-        const minutes = Math.floor(d / 60);
-        const seconds = d % 60;
-        return `${minutes}:${seconds.toString().padStart(2, '0')}`;
-      });
 
     // Append axes to the SVG
     svg
       .append('g')
-      .attr('transform', `translate(0, ${h - padding})`)
+      .attr('transform', `translate(0, ${h - paddingBottom})`)
       .attr('id', 'x-axis')
+      .attr('class', 'axis')
       .call(xAxis);
 
     svg
       .append('g')
-      .attr('transform', `translate(${padding}, 0)`)
+      .attr('transform', `translate(${paddingLeft}, 0)`)
       .attr('id', 'y-axis')
+      .attr('class', 'axis')
       .call(yAxis);
 
     // Create tooltip
@@ -93,41 +101,59 @@ document.addEventListener('DOMContentLoaded', function () {
       .style('padding', '10px')
       .style('pointer-events', 'none');
 
+    const flattenedData = data.flatMap(d =>
+      exerciseTypes.map(type => ({
+        name: d.name,
+        type: type,
+        tempo: d[type]
+      }))
+    );    
+
     // Create circles for each data point
     svg
       .selectAll('circle')
-      .data(data)
+      .data(flattenedData)
       .enter()
       .append('circle')
       .attr('class', 'dot')
-      .attr('data-xvalue', d => d.Year)
-      .attr('data-yvalue', d => new Date(1970, 0, 1, 0, Math.floor(d.Seconds / 60), d.Seconds % 60))
-      .attr('cx', d => xScale(new Date(d.Year, 0)))
-      .attr('cy', d => yScale(d.Seconds))
+      .attr('cx', d => xScale(d.tempo))
+      .attr('cy', d => yScale(d.type) + yScale.bandwidth() / 2)
       .attr('r', d => 5)
-      .attr('fill', d => d.Doping ? '#2d369c' : '#239943')
+      .attr('fill', d =>
+        d.tempo < 120 ? '#239943' :
+        d.tempo < 240 ? '#2d369c' :
+        d.tempo >= 240 ? '#c0392b' :
+        'yellow'
+      )
       .style('opacity', 0.7)
       .style('stroke', 'black')
       .style('stroke-width', 1)
       .on('mouseover', function(event, d) {
-        d3
-          .select(this)
+        d3.select(this)
           .transition()
           .duration(200)
           .attr('r', 8);
 
+        // Find all points with the same tempo and type (with the same cx and cy)
+        const overlapping = flattenedData.filter(p => 
+          p.tempo === d.tempo && p.type === d.type
+        );
+
+        // Collect names separated by commas
+        const names = overlapping.map(p => p.name).join(', ');
+
+        // Update tooltip
         tooltip
           .style('opacity', 0.9)
-          .html(`${d.Name}: ${d.Nationality} (${d.Year})<br>Time: ${d.Time}<br>${d.Doping}`)
+          .html(`<strong>${names}</strong><br>${d.type}: ${d.tempo} BPM`)
           .style('transition', 'opacity 0.5s')
-          .attr('data-year', d.Year)
           .style('left', (event.pageX + 20) + 'px')
-          .style('top', (event.pageY - 30) + 'px');
+          .style('top', (event.pageY - 28) + 'px');
       })
       .on('mousemove', function(event) {
         tooltip
           .style('left', (event.pageX + 20) + 'px')
-          .style('top', (event.pageY - 30) + 'px');
+          .style('top', (event.pageY - 28) + 'px');
       })
       .on('mouseout', function() {
         d3
@@ -144,8 +170,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const legend = svg
       .append('g')
       .attr('id', 'legend')
-      .attr('transform', `translate(${w - 300}, ${padding + 40})`);
+      .attr('transform', `translate(${paddingLeft}, ${h - paddingBottom + 20})`);
 
+    // green rectangle for quarter notes (1x)
     legend
       .append('rect')
       .attr('x', 0)
@@ -161,12 +188,13 @@ document.addEventListener('DOMContentLoaded', function () {
       .append('text')
       .attr('x', 30)
       .attr('y', 45)
-      .text('No doping allegations');
+      .text('Quarter notes (1x) [60-120 BPM]');
 
+    // blue rectangle for eighth notes (2x)
     legend
       .append('rect')
-      .attr('x', 0)
-      .attr('y', 60)
+      .attr('x', 350)
+      .attr('y', 30)
       .attr('width', 20)
       .attr('height', 20)
       .attr('fill', '#2d369c')
@@ -176,8 +204,26 @@ document.addEventListener('DOMContentLoaded', function () {
 
     legend
       .append('text')
-      .attr('x', 30)
-      .attr('y', 75)
-      .text('Riders with doping allegations');
+      .attr('x', 380)
+      .attr('y', 45)
+      .text('Eighth notes (2x) [120-240 BPM]');
+
+    // red rectangle for sixteenth notes (4x)
+    legend
+      .append('rect')
+      .attr('x', 700)
+      .attr('y', 30)
+      .attr('width', 20)
+      .attr('height', 20)
+      .attr('fill', '#c0392b')
+      .style('opacity', 0.7)
+      .style('stroke', 'black')
+      .style('stroke-width', 0.5);
+
+    legend
+      .append('text')
+      .attr('x', 730)
+      .attr('y', 45)
+      .text('Sixteenth notes (4x) [240-500 BPM]');
   });
 });
