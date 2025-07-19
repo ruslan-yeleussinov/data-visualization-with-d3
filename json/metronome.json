@@ -24,7 +24,7 @@
     "name": "student-4",
     "open string": 320,
     "simple scale": 300,
-    "chromatic scale": 270,
+    "chromatic scale": 280,
     "sequence": 240
   },
   {
@@ -43,8 +43,8 @@
   },
   {
     "name": "student-7",
-    "open string": 390,
-    "simple scale": 270,
+    "open string": 380,
+    "simple scale": 260,
     "chromatic scale": 240,
     "sequence": 120
   },
@@ -58,9 +58,9 @@
   {
     "name": "student-9",
     "open string": 440,
-    "simple scale": 410,
-    "chromatic scale": 290,
-    "sequence": 250
+    "simple scale": 420,
+    "chromatic scale": 280,
+    "sequence": 260
   },
   {
     "name": "student-10",
