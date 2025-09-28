@@ -1,6 +1,4 @@
-import * as d3 from "d3";
-
-const url = 'https://raw.githubusercontent.com/freeCodeCamp/ProjectReferenceData/master/global-temperature.json';
+// import * as d3 from "d3";
 
 document.addEventListener('DOMContentLoaded', function () {
   const w = 1400;
@@ -10,7 +8,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const paddingRight = 50;
   const paddingLeft = 120; 
 
-  fetch(url)
+  fetch('https://raw.githubusercontent.com/freeCodeCamp/ProjectReferenceData/master/global-temperature.json')
   .then(response => response.json())
   .then(data => { 
 
@@ -34,10 +32,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const dataset = data.monthlyVariance;
     const baseTemp = data.baseTemperature;
-
-    // Get all years and months
     const years = dataset.map(d => d.year);
-    const months = dataset.map(d => d.month);
 
     // Set up x and y scales (band scales are good for discrete values)
     const xScale = d3.scaleBand()
@@ -48,8 +43,7 @@ document.addEventListener('DOMContentLoaded', function () {
       .domain([1,2,3,4,5,6,7,8,9,10,11,12])
       .range([paddingTop, h - paddingBottom]);
 
-    const minTemp = d3.min(dataset, d => baseTemp + d.variance);
-    const maxTemp = d3.max(dataset, d => baseTemp + d.variance);
+    const [ minTemp, maxTemp ] = d3.extent(dataset, d => baseTemp + d.variance);
 
     const colorDomain = d3.range(minTemp, maxTemp, (maxTemp - minTemp) / 10);
     const colorRange = d3.schemeRdYlBu[11].reverse(); // 11 colors, reversed for blue=cold
@@ -70,7 +64,7 @@ document.addEventListener('DOMContentLoaded', function () {
       .tickValues(yScale.domain())
       .tickFormat(month => {
         const date = new Date(0);
-        date.setUTCMonth(month - 1); // month is 1-indexed in the dataset
+        date.setUTCMonth(month - 1);
         return d3.utcFormat('%B')(date);
       })
       .tickSize(10, 1);
@@ -102,7 +96,7 @@ document.addEventListener('DOMContentLoaded', function () {
       .attr('class', 'cell')
       .on("mouseover", function(event, d) {
         const temp = (baseTemp + d.variance).toFixed(3);
-        const month = d3.utcFormat("%B")(new Date(0, d.month - 1));
+        const month = d3.utcFormat("%B")(new Date(0, d.month));
         d3.select("#tooltip")
           .style("opacity", 0.9)
           .html(
